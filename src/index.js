@@ -136,7 +136,10 @@ function clientIp(request) {
   // the point of the step, and leaves the production buckets untouched.
   const override = request.headers.get("x-anvil-client");
   if (override) return "ci:" + override;
-  return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "0.0.0.0";
+  // Cloudflare sets cf-connecting-ip at the edge; x-forwarded-for is a client
+  // header in local dev, so trusting it lets a caller pick a fresh bucket on
+  // every request. Never use it as the rate-limit key.
+  return request.headers.get("cf-connecting-ip") || "0.0.0.0";
 }
 
 function localBucket(rule, key) {

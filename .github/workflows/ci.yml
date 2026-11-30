@@ -165,17 +165,18 @@ jobs:
           V=$(python3 -c "import hashlib;print(hashlib.pbkdf2_hmac('sha256',b'x'*12,b'anvil:ci2',210000).hex())")
           R="$GITHUB_RUN_ID$GITHUB_RUN_ATTEMPT"
           IP="obchod-$R"
-          reg() { # reg <handle> <header>
+          reg() { # reg <handle> [extra-header]
             curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8787/api/auth/register \
               -H 'content-type: application/json' \
-              -H "$2" \
+              -H "x-anvil-client: $IP" \
+              ${2:+-H "$2"} \
               -d "{\"handle\":\"h$R-$1\",\"email\":\"h$R-$1@gmail.com\",\"verifier\":\"$V\",\"password_length\":12}"
           }
           for i in 1 2 3 4 5; do
-            code=$(reg "a$i" "x-anvil-client: $IP")
+            code=$(reg "a$i")
             [ "$code" = "200" ] || { echo "::error::probka $i: oczekiwano 200, jest $code"; exit 1; }
           done
-          # inny naglowek, ten sam limit
+          # inny naglowek nie moze wyjac requestu z kubelka CI
           code=$(reg "obcy" "x-forwarded-for: 10.9.9.9")
           [ "$code" = "429" ] || {
             echo "::error::limit przestal obowiazywac po zmianie naglowka ($code) — limit jest do obejscia"
