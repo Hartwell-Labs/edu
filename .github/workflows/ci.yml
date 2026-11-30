@@ -68,7 +68,7 @@ jobs:
           rustc --version
 
       - name: kazdy weryfikator na dobrej odpowiedzi
-        run: bash lab-vm/build.sh --test
+        run: bash public/lab-vm/build.sh --test
 
   deploy-preview:
     name: worker startuje i naglowki sa na miejscu
